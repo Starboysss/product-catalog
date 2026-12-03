@@ -1,16 +1,16 @@
-# React + Vite
+## Lab 4 Guide Questions
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+1. **Why do we use two separate states, `searchText` and `debouncedSearch`, instead of only one?**
+   We use two states to prevent the expensive filtering logic from running on every single keystroke. `searchText` updates immediately for the UI (so the user sees what they type), but `debouncedSearch` only updates after the user stops typing for 300ms, triggering the actual filter.
 
-Currently, two official plugins are available:
+2. **What would happen if the debounce effect did not return a cleanup function?**
+   Without the cleanup function (`clearTimeout`), the timer from the previous keystroke would still be running. If you type quickly, multiple timers would stack up and fire simultaneously, leading to performance issues and potential bugs where the state updates with an outdated search term.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+3. **What is the purpose of the dependency array? What happens if it is empty (`[]`)? What happens if it is left out completely?**
+   The dependency array tells React *when* to re-run the `useEffect`. If empty `[]`, it only runs once when the component mounts. If left out completely, it runs after *every single render*, which can cause infinite loops if the effect updates state.
 
-## React Compiler
+4. **Why should we avoid sorting the original `products` array directly?**
+   We treat state and imported data as immutable. Mutating the original array directly can cause unpredictable side effects, break other parts of the app that rely on the original order, and prevent React from properly detecting changes. We use `[...products]` to create a safe copy.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+5. **Is the filtered product list better stored in its own state, or calculated from existing state during rendering? Explain your choice.**
+   Calculated during rendering. Storing it in state creates "derived state" which can easily become out of sync with the base data or filter states. Calculating it on the fly ensures the UI is always perfectly in sync with the current filters.
